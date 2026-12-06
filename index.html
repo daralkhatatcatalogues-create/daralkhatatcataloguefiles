@@ -9,7 +9,7 @@
 :root{--bg:#141a22;--card:#1c242f;--ink:#e8e4d8;--mute:#98a2b0;--line:#33404f;--accent:#7fb0e0;--gold:#d9ab4a;--bad:#e08a8a;--ok:#86c496;--btn:#10161d;color-scheme:dark}
 :root[data-theme="light"]{--bg:#f3efe6;--card:#fbf8f1;--ink:#1d2b3a;--mute:#6b7280;--line:#d8d0bd;--accent:#1f4e79;--gold:#b8892b;--bad:#9b2c2c;--ok:#2f6b3f;--btn:#fff;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,"Times New Roman","Segoe UI",Tahoma,sans-serif;padding:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif;padding:20px}
 h1{font-size:28px;margin:0 0 2px}
 h2{font-size:19px;margin:28px 0 8px}
 .sub{color:var(--mute);margin:0 0 16px}
@@ -99,7 +99,11 @@ html[dir=rtl] #lb .lbnav svg{transform:scaleX(-1)}
 #lb.single .lbnav{display:none}
 .brand{display:flex;align-items:center;gap:14px;min-width:0;margin-bottom:16px}
 .brand .sub{margin:0}
-.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.top{flex-wrap:wrap}.top .brand{flex:1 1 100%}   /* logo + titles on the first row, the buttons on their own row below */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex:none;margin-bottom:12px}
+.tools{justify-content:flex-start;flex:1 1 100%}
+h1,.brand .sub{white-space:nowrap}   /* each title stays on one line on wide screens */
+@media (max-width:760px){h1,.brand .sub{white-space:normal}}   /* small screens may wrap */
 .logo{flex:none}
 .logo img{display:block;width:128.64px;height:66px;object-fit:contain}        /* logo size: change the width and height */
 @media screen{.logo .logo-light{display:none}
@@ -107,6 +111,10 @@ html[dir=rtl] #lb .lbnav svg{transform:scaleX(-1)}
 .logo img[hidden]{display:none !important}
 @media (max-width:600px){.brand{gap:12px}}
 .fbar{display:flex;gap:10px;align-items:center;margin:0 0 12px}.fbar b{font-size:16px}
+.pr{color:var(--accent)}
+.lp{white-space:nowrap}
+.qs{display:inline-flex;gap:4px;align-items:center}.qs input{width:56px;text-align:center}.qs button{padding:4px 10px}.rt{display:flex;gap:12px;align-items:center}
+.tot b{font-size:17px}
 .pcard[data-folder],tr[data-folder]{cursor:pointer}
 .pcard[data-folder]:hover{border-color:var(--accent)}
 tr[data-folder]:hover{background:color-mix(in srgb,var(--line) 35%,var(--card))}
@@ -127,6 +135,9 @@ try { if (localStorage.getItem('tezhipTheme') === 'light') document.documentElem
     </div>
     <div class="tools">
       <button class="ghost" type="button" id="themeBtn"></button>
+      <label><span data-t="currency"></span>
+        <select id="cur" aria-label="Currency"></select>
+      </label>
       <label><span data-t="language"></span>
         <select id="lang" aria-label="Language">
           <option value="en">English</option>
@@ -153,7 +164,7 @@ try { if (localStorage.getItem('tezhipTheme') === 'light') document.documentElem
     <table>
       <thead><tr>
         <th data-t="picture"></th><th data-t="paper"></th><th data-t="stock"></th><th data-t="size"></th>
-        <th data-t="sides"></th><th data-t="fold"></th><th data-t="gsm"></th><th data-t="availability"></th><th data-t="addToCart"></th>
+        <th data-t="sides"></th><th data-t="fold"></th><th data-t="gsm"></th><th data-t="price"></th><th data-t="availability"></th><th data-t="addToCart"></th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
@@ -201,133 +212,181 @@ try { if (localStorage.getItem('tezhipTheme') === 'light') document.documentElem
    ===================================================================== */
 const PAPERS = [
   { id:"A5020", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1L3OpfdijTZXh0p7VSf7cvqorQQed8EEl/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1L3OpfdijTZXh0p7VSf7cvqorQQed8EEl/view?usp=sharing"] },
   { id:"A5004", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1bi-CRwvAWPDAdP4jwJ-QVPJz_fNeIS0n/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1bi-CRwvAWPDAdP4jwJ-QVPJz_fNeIS0n/view?usp=sharing"] },
   { id:"A5002", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1xBzIb1tCiS40qVRg9w5uVr7Yv6MLeH1b/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1xBzIb1tCiS40qVRg9w5uVr7Yv6MLeH1b/view?usp=sharing"] },
   { id:"A5003", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1GH_1fiDojaGSK5TOOSB2guHiLLVsREYg/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1GH_1fiDojaGSK5TOOSB2guHiLLVsREYg/view?usp=sharing"] },
   { id:"A5021", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1G7bSgy1gRYqbnlFEaOw9oOOYVgAqPLS1/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1G7bSgy1gRYqbnlFEaOw9oOOYVgAqPLS1/view?usp=sharing"] },
   { id:"A5001", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1WjHNRdTgleSAWR1daS1H-9Oxo7gigwNl/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1WjHNRdTgleSAWR1daS1H-9Oxo7gigwNl/view?usp=sharing"] },
   { id:"A5009", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1oZkvs9wNptzePPaseJ_-Op8pp2sG91sp/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1oZkvs9wNptzePPaseJ_-Op8pp2sG91sp/view?usp=sharing"] },
   { id:"A5007", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1ySWrm-FikjsSOQ9lQadLGLFGlybcCbh9/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1ySWrm-FikjsSOQ9lQadLGLFGlybcCbh9/view?usp=sharing"] },
   { id:"A5008", name:{ en:"Silver Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1a18s-ILH21c0N8va2Mo2DcL8Y0LKcQmz/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1a18s-ILH21c0N8va2Mo2DcL8Y0LKcQmz/view?usp=sharing"] },
   { id:"A5005", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1nmzhtyh9VmAMWUQ2c_GdcPwAukwo9Jp_/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1nmzhtyh9VmAMWUQ2c_GdcPwAukwo9Jp_/view?usp=sharing"] },
   { id:"A5006", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1W-Gp7VHllSOXCcLkd6GLwr_MRLFGvcEl/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1W-Gp7VHllSOXCcLkd6GLwr_MRLFGvcEl/view?usp=sharing"] },
   { id:"A5010", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1SNl2XKpVARiSk1dsHPs1bqUjuZlYEoGE/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1SNl2XKpVARiSk1dsHPs1bqUjuZlYEoGE/view?usp=sharing"] },
   { id:"A5011", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1eLuKF26l5NGKiwZibFbXt8K2WYToZ5dm/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1eLuKF26l5NGKiwZibFbXt8K2WYToZ5dm/view?usp=sharing"] },
   { id:"A5012", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1j_dhYpUbcqyr1R_7E_RoZjETsRxWOt3n/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1j_dhYpUbcqyr1R_7E_RoZjETsRxWOt3n/view?usp=sharing"] },
   { id:"A5015", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1U3T4eqkbrt19YDrg_e749qHm4cnBTTsc/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1U3T4eqkbrt19YDrg_e749qHm4cnBTTsc/view?usp=sharing"] },
   { id:"A5016", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1dIDsjZdjD9SlG8rr_gp6Ku2GCOwHVXnn/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1dIDsjZdjD9SlG8rr_gp6Ku2GCOwHVXnn/view?usp=sharing"] },
   { id:"A5013", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1AQEglpHnRZlOmxph2a9qBzR2iS7LLqDq/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1AQEglpHnRZlOmxph2a9qBzR2iS7LLqDq/view?usp=sharing"] },
   { id:"A5017", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1oWbLEDVNKRUwo35uardwUxkYoAjXuKvQ/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1oWbLEDVNKRUwo35uardwUxkYoAjXuKvQ/view?usp=sharing"] },
   { id:"A5014", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1tDmdNo1W1_Q0tNNFIkv2rZr5JET-QANi/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1tDmdNo1W1_Q0tNNFIkv2rZr5JET-QANi/view?usp=sharing"] },
   { id:"A5018", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1gqIwIAE7K0UfShlqHoPqcR56bYDlyOfz/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1gqIwIAE7K0UfShlqHoPqcR56bYDlyOfz/view?usp=sharing"] },
   { id:"A5019", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1lF2xlfDP3M-YqInUn6audEijorqMud9c/view?usp=sharing"] },
+    size:"14.8 x 21 cm", format:"A5", sides:"one", stock:"matte", folded:false, group:"g2", gsm:200, availability:"in", prices:{ USD:{ S:0.2, P:20 }, TRY:{ S:8.5, P:850 } }, images:["https://drive.google.com/file/d/1lF2xlfDP3M-YqInUn6audEijorqMud9c/view?usp=sharing"] },
   { id:"div001", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1qdXHulV2Vqj7YbI6lu51YY8TmBuSm5J4/view?usp=sharing"] },
+    size:"21x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1qdXHulV2Vqj7YbI6lu51YY8TmBuSm5J4/view?usp=sharing"] },
   { id:"div002", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1pGNDm4h-skNTXRdySwHbSrsTHtAF1Lh5/view?usp=sharing"] },
+    size:"21x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1pGNDm4h-skNTXRdySwHbSrsTHtAF1Lh5/view?usp=sharing"] },
   { id:"div005", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21.5x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/13mp0wMG538PSxhue7G_PODrSFoU7veB7/view?usp=sharing"] },
+    size:"21.5x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/13mp0wMG538PSxhue7G_PODrSFoU7veB7/view?usp=sharing"] },
+  { id:"div005t", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21.5x6 cm", format:"", sides:"one", stock:"stucco", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/13mp0wMG538PSxhue7G_PODrSFoU7veB7/view?usp=sharing"] },
   { id:"div007", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"15x4 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/13mp0wMG538PSxhue7G_PODrSFoU7veB7/view?usp=sharing"] },
+    size:"15x4 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g10", gsm:200, availability:"in", prices:{ USD:{ S:0.08, P:8 }, TRY:{ S:4, P:400 } }, images:["https://drive.google.com/file/d/13mp0wMG538PSxhue7G_PODrSFoU7veB7/view?usp=sharing"] },
   { id:"div006", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21.5x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1toQWfmzSFUZiKv-Opv4DM7OqimSj2uyy/view?usp=sharing"] },
+    size:"21.5x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1toQWfmzSFUZiKv-Opv4DM7OqimSj2uyy/view?usp=sharing"] },
+  { id:"div006t", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21.5x6 cm", format:"", sides:"one", stock:"stucco", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1toQWfmzSFUZiKv-Opv4DM7OqimSj2uyy/view?usp=sharing"] },
   { id:"div008", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"15x4 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1toQWfmzSFUZiKv-Opv4DM7OqimSj2uyy/view?usp=sharing"] },
+    size:"15x4 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g10", gsm:200, availability:"in", prices:{ USD:{ S:0.08, P:8 }, TRY:{ S:4, P:400 } }, images:["https://drive.google.com/file/d/1toQWfmzSFUZiKv-Opv4DM7OqimSj2uyy/view?usp=sharing"] },
   { id:"div004", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21.5x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1Hk8xZRUY-MgOMr6iElVGIXATbCpz1lKh/view?usp=sharing"] },
+    size:"21.5x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1Hk8xZRUY-MgOMr6iElVGIXATbCpz1lKh/view?usp=sharing"] },
+  { id:"div004t", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21.5x6 cm", format:"", sides:"one", stock:"stucco", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1Hk8xZRUY-MgOMr6iElVGIXATbCpz1lKh/view?usp=sharing"] },
   { id:"div009", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"15x4 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1Hk8xZRUY-MgOMr6iElVGIXATbCpz1lKh/view?usp=sharing"] },
+    size:"15x4 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g10", gsm:200, availability:"in", prices:{ USD:{ S:0.08, P:8 }, TRY:{ S:4, P:400 } }, images:["https://drive.google.com/file/d/1Hk8xZRUY-MgOMr6iElVGIXATbCpz1lKh/view?usp=sharing"] },
   { id:"div003", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21.5x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1HGFIAITdWNxA5WpiQhXAdCQ8OqLb918y/view?usp=sharing"] },
+    size:"21.5x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1HGFIAITdWNxA5WpiQhXAdCQ8OqLb918y/view?usp=sharing"] },
+  { id:"div003t", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21.5x6 cm", format:"", sides:"one", stock:"stucco", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1HGFIAITdWNxA5WpiQhXAdCQ8OqLb918y/view?usp=sharing"] },
   { id:"div010", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"15x4 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1HGFIAITdWNxA5WpiQhXAdCQ8OqLb918y/view?usp=sharing"] },
+    size:"15x4 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g10", gsm:200, availability:"in", prices:{ USD:{ S:0.08, P:8 }, TRY:{ S:4, P:400 } }, images:["https://drive.google.com/file/d/1HGFIAITdWNxA5WpiQhXAdCQ8OqLb918y/view?usp=sharing"] },
   { id:"div014", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"31.5x7.5 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1Eao3pkONMjMSWJ4vhexBR8HGIrFfNebW/view?usp=drive_link"] },
+    size:"31.5x7.5 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g11", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1Eao3pkONMjMSWJ4vhexBR8HGIrFfNebW/view?usp=drive_link"] },
   { id:"div011", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"31.5x7.5 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1KIeKmxf0DmAhAOT87fAyrG9AzxCSj-Dw/view?usp=drive_link"] },
+    size:"31.5x7.5 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g11", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1KIeKmxf0DmAhAOT87fAyrG9AzxCSj-Dw/view?usp=drive_link"] },
   { id:"div012", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"31.5x7.5 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1VyoeEkeZUInmmOLcm4qWW8SfPXuRpM0P/view?usp=drive_link"] },
+    size:"31.5x7.5 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g11", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1VyoeEkeZUInmmOLcm4qWW8SfPXuRpM0P/view?usp=drive_link"] },
   { id:"div013", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"31.5x7.5 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g3", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1zYdlRLznfc5Oh6JE4iLDQXRNd7gM7PEC/view?usp=drive_link"] },
+    size:"31.5x7.5 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g11", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1zYdlRLznfc5Oh6JE4iLDQXRNd7gM7PEC/view?usp=drive_link"] },
+  { id:"div015", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1mBK1H67nHz_zHicY8mbTVEl3EmYUrG89/view?usp=drive_link"] },
+  { id:"div016", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1aHd1uaXAcAzbjEYZwW9FE-JrhSGvL3TB/view?usp=drive_link"] },
+  { id:"div017", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1pjwtBPHNufQn9o6Hk5bOR_YB0u-wA0NP/view?usp=drive_link"] },
+  { id:"div018", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21x6 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1U9eanlnBgsgm1wmIJzn91E7dCcElaAlH/view?usp=drive_link"] },
+  { id:"div019", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"15x4 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g10", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1omuMIY1189gWCSCRqTzCklnRqAwUaq85/view?usp=drive_link"] },
+  { id:"div020", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"15x4 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g10", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1OeVB3XmvPXNuIInppgPPUWwyXLynYDE6/view?usp=drive_link"] },
+  { id:"div021", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"4x25 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1N9UJsaMFEZ20YZhb7XBhYW2t03rtZCQ-/view?usp=drive_link"] },
+  { id:"div022", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"4x25 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g9", gsm:200, availability:"in", prices:{ USD:{ S:0.18, P:18 }, TRY:{ S:9, P:900 } }, images:["https://drive.google.com/file/d/1Xn6t7PVzFbZc1tlevoR3GA8QKBXrBtsx/view?usp=drive_link"] },
   { id:"sqr001", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"10x10 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g5", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1gTPvgp4QofqkqcgqACHC3IBuqEouOD5F/view?usp=sharing"] },
+    size:"10x10 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g5", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1gTPvgp4QofqkqcgqACHC3IBuqEouOD5F/view?usp=sharing"] },
   { id:"sqr002", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"10x10 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g5", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1SjhtSTtcotx-s0YHuXaGQuIOWdnv_LoC/view?usp=sharing"] },
+    size:"10x10 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g5", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1SjhtSTtcotx-s0YHuXaGQuIOWdnv_LoC/view?usp=sharing"] },
   { id:"sqr003", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"10x10 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g5", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1J0tPXIds_bW6oMCk1uQZYKQUm345Furq/view?usp=drive_link"] },
+    size:"10x10 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g5", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1J0tPXIds_bW6oMCk1uQZYKQUm345Furq/view?usp=drive_link"] },
   { id:"sqr004", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"10x10 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g5", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1OKNSQ2xEAG1oX9bB9sDO_mYlm1TlQkKc/view?usp=sharing"] },
+    size:"10x10 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g5", gsm:200, availability:"in", prices:{ USD:{ S:0.12, P:12 }, TRY:{ S:6, P:600 } }, images:["https://drive.google.com/file/d/1OKNSQ2xEAG1oX9bB9sDO_mYlm1TlQkKc/view?usp=sharing"] },
   { id:"A3003", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"29.7 x 42 cm", format:"A3", sides:"one", stock:"matte", folded:false, group:"g4", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1kN9ok8QLbkTIWepnJWyccO5EsNBlfC6i/view?usp=drive_link"] },
+    size:"29.7 x 42 cm", format:"A3", sides:"one", stock:"matte", folded:false, group:"g4", gsm:200, availability:"in", prices:{ USD:{ S:0.55, P:55 }, TRY:{ S:28, P:2800 } }, images:["https://drive.google.com/file/d/1kN9ok8QLbkTIWepnJWyccO5EsNBlfC6i/view?usp=drive_link"] },
   { id:"A3001", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"29.7 x 42 cm", format:"A3", sides:"one", stock:"matte", folded:false, group:"g4", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1L-4WfmLltLea3WONmYWDBDRywog7p-49/view?usp=sharing"] },
+    size:"29.7 x 42 cm", format:"A3", sides:"one", stock:"matte", folded:false, group:"g4", gsm:200, availability:"in", prices:{ USD:{ S:0.55, P:55 }, TRY:{ S:28, P:2800 } }, images:["https://drive.google.com/file/d/1L-4WfmLltLea3WONmYWDBDRywog7p-49/view?usp=sharing"] },
   { id:"A3002", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"29.7 x 42 cm", format:"A3", sides:"one", stock:"matte", folded:false, group:"g4", gsm:200, availability:"in", images:["https://drive.google.com/file/d/13I6S-fxYF2nFAwl1bGpOmPfPRr_93_Kp/view?usp=drive_link"] },
+    size:"29.7 x 42 cm", format:"A3", sides:"one", stock:"matte", folded:false, group:"g4", gsm:200, availability:"in", prices:{ USD:{ S:0.55, P:55 }, TRY:{ S:28, P:2800 } }, images:["https://drive.google.com/file/d/13I6S-fxYF2nFAwl1bGpOmPfPRr_93_Kp/view?usp=drive_link"] },
   { id:"A3004", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"29.7 x 42 cm", format:"A3", sides:"one", stock:"matte", folded:false, group:"g4", gsm:200, availability:"in", images:["https://drive.google.com/file/d/10TIoHDGN8vaSJyK3aGhi_qZ1Iv3qEEmd/view?usp=drive_link"] },
+    size:"29.7 x 42 cm", format:"A3", sides:"one", stock:"matte", folded:false, group:"g4", gsm:200, availability:"in", prices:{ USD:{ S:0.55, P:55 }, TRY:{ S:28, P:2800 } }, images:["https://drive.google.com/file/d/10TIoHDGN8vaSJyK3aGhi_qZ1Iv3qEEmd/view?usp=drive_link"] },
   { id:"A3005", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"29.7 x 42 cm", format:"A3", sides:"one", stock:"matte", folded:false, group:"g4", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1tilQhqEs71LwQH3dnj2nPTuOGSs3JlcW/view?usp=drive_link"] },
+    size:"29.7 x 42 cm", format:"A3", sides:"one", stock:"matte", folded:false, group:"g4", gsm:200, availability:"in", prices:{ USD:{ S:0.55, P:55 }, TRY:{ S:28, P:2800 } }, images:["https://drive.google.com/file/d/1tilQhqEs71LwQH3dnj2nPTuOGSs3JlcW/view?usp=drive_link"] },
   { id:"long001", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"45.7x18.7 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g6", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1o5TssFFJcrTqYEspSaosHqFGcdTgSm-S/view?usp=drive_link"] },
+    size:"45.7x18.7 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g6", gsm:200, availability:"in", prices:{ USD:{ S:0.45, P:45 }, TRY:{ S:23, P:2300 } }, images:["https://drive.google.com/file/d/1o5TssFFJcrTqYEspSaosHqFGcdTgSm-S/view?usp=drive_link"] },
   { id:"long002", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"45.7x18.7 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g6", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1tsy1Mi7QEZ8U5KhLw8J1G7XXjLynS0bC/view?usp=drive_link"] },
+    size:"45.7x18.7 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g6", gsm:200, availability:"in", prices:{ USD:{ S:0.45, P:45 }, TRY:{ S:23, P:2300 } }, images:["https://drive.google.com/file/d/1tsy1Mi7QEZ8U5KhLw8J1G7XXjLynS0bC/view?usp=drive_link"] },
   { id:"A4011", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1kN9ok8QLbkTIWepnJWyccO5EsNBlfC6i/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1kN9ok8QLbkTIWepnJWyccO5EsNBlfC6i/view?usp=drive_link"] },
   { id:"A4001", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1AGNwqLqql3jcs5FI8oNoeUlqlQC7VM3r/view?usp=sharing"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1AGNwqLqql3jcs5FI8oNoeUlqlQC7VM3r/view?usp=sharing"] },
   { id:"A4001t", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"stucco", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1AGNwqLqql3jcs5FI8oNoeUlqlQC7VM3r/view?usp=sharing"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"stucco", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.6, P:60 }, TRY:{ S:30, P:3000 } }, images:["https://drive.google.com/file/d/1AGNwqLqql3jcs5FI8oNoeUlqlQC7VM3r/view?usp=sharing"] },
   { id:"A4012", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1dmPdLkU6FiFlHn-G_2jlupZ_6T6-Ipb7/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1dmPdLkU6FiFlHn-G_2jlupZ_6T6-Ipb7/view?usp=drive_link"] },
   { id:"A4016", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1A9UbbsKZcz2nRlFS3_yGGkTYbYyaHYtR/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1A9UbbsKZcz2nRlFS3_yGGkTYbYyaHYtR/view?usp=drive_link"] },
   { id:"A4013", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1cY9ORXBDhuLZnh1VXG3369p_1fUAAwUs/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1cY9ORXBDhuLZnh1VXG3369p_1fUAAwUs/view?usp=drive_link"] },
   { id:"A4014", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1ieIkQ6YCCNE_RxZyBbiQsR_TyryTGEVt/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1ieIkQ6YCCNE_RxZyBbiQsR_TyryTGEVt/view?usp=drive_link"] },
   { id:"A4004", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1G7bSgy1gRYqbnlFEaOw9oOOYVgAqPLS1/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1G7bSgy1gRYqbnlFEaOw9oOOYVgAqPLS1/view?usp=drive_link"] },
   { id:"A4002", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1WjHNRdTgleSAWR1daS1H-9Oxo7gigwNl/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1WjHNRdTgleSAWR1daS1H-9Oxo7gigwNl/view?usp=drive_link"] },
   { id:"A4003", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1oZkvs9wNptzePPaseJ_-Op8pp2sG91sp/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1oZkvs9wNptzePPaseJ_-Op8pp2sG91sp/view?usp=drive_link"] },
   { id:"A4005", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1SNl2XKpVARiSk1dsHPs1bqUjuZlYEoGE/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1SNl2XKpVARiSk1dsHPs1bqUjuZlYEoGE/view?usp=drive_link"] },
   { id:"A4006", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1eLuKF26l5NGKiwZibFbXt8K2WYToZ5dm/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1eLuKF26l5NGKiwZibFbXt8K2WYToZ5dm/view?usp=drive_link"] },
+  { id:"A4020", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1tUAN6DY2_7hZ4mEYS_axAsYD9ze2DE0G/view?usp=drive_link"] },
+  { id:"A4019", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1UdhSAtDXmF1ppvvyFo2TGnNdmSyQc0mg/view?usp=drive_link"] },
   { id:"A4007", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1j_dhYpUbcqyr1R_7E_RoZjETsRxWOt3n/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1j_dhYpUbcqyr1R_7E_RoZjETsRxWOt3n/view?usp=drive_link"] },
   { id:"A4010", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1U3T4eqkbrt19YDrg_e749qHm4cnBTTsc/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1U3T4eqkbrt19YDrg_e749qHm4cnBTTsc/view?usp=drive_link"] },
   { id:"A4015", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1wxi05cOkqOg9HtR5jdbozy-ncZTqmzr5/view?usp=sharing"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1wxi05cOkqOg9HtR5jdbozy-ncZTqmzr5/view?usp=sharing"] },
   { id:"A4008", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1AQEglpHnRZlOmxph2a9qBzR2iS7LLqDq/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1AQEglpHnRZlOmxph2a9qBzR2iS7LLqDq/view?usp=drive_link"] },
   { id:"A4017", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/19Lxx3lhqfsJf2k7NTOqk-YG63VRaOaKc/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/19Lxx3lhqfsJf2k7NTOqk-YG63VRaOaKc/view?usp=drive_link"] },
   { id:"A4009", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
-    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1tDmdNo1W1_Q0tNNFIkv2rZr5JET-QANi/view?usp=drive_link"] },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1tDmdNo1W1_Q0tNNFIkv2rZr5JET-QANi/view?usp=drive_link"] },
+  { id:"A4021", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1ZDg9CbI5hMKH8LBzGNLh-urYP2AqEhpr/view?usp=drive_link"] },
+  { id:"A4018", name:{ en:"Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"21 x 29.7 cm", format:"A4", sides:"one", stock:"matte", folded:false, group:"g1", gsm:200, availability:"in", prices:{ USD:{ S:0.3, P:30 }, TRY:{ S:15, P:1500 } }, images:["https://drive.google.com/file/d/1tilQhqEs71LwQH3dnj2nPTuOGSs3JlcW/view?usp=drive_link"] },
+  { id:"cir32005", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"32x32 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g13", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1p-ZRL242PSPZn4mqypx5BNbUlVxhp4GA/view?usp=drive_link"] },
+  { id:"cir22004", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"32x32 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g12", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1p-ZRL242PSPZn4mqypx5BNbUlVxhp4GA/view?usp=drive_link"] },
+  { id:"cir32001", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"32x32 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g13", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1ZXN0L5dEBkNvRu-zUI-pYKVIEWrqrXII/view?usp=drive_link"] },
+  { id:"cir22001", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"32x32 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g12", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1ZXN0L5dEBkNvRu-zUI-pYKVIEWrqrXII/view?usp=drive_link"] },
+  { id:"cir32002", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"32x32 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g13", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1cguGCXrJ90ty-1P5DuvDfyFCuqOeNMKr/view?usp=drive_link"] },
+  { id:"cir22002", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"32x32 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g12", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1cguGCXrJ90ty-1P5DuvDfyFCuqOeNMKr/view?usp=drive_link"] },
+  { id:"cir32004", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"32x32 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g13", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1Ew2W4Hy5qxcwmLNDNf7-hBYDR_Bj-rro/view?usp=drive_link"] },
+  { id:"cir22003", name:{ en:" Gold Decorative Paper", tr:"Tezhipli Hat Kâğıdı", ar:"ورق مزخرف مذهب" },
+    size:"32x32 cm", format:"", sides:"one", stock:"matte", folded:false, group:"g12", gsm:200, availability:"in", images:["https://drive.google.com/file/d/1Ew2W4Hy5qxcwmLNDNf7-hBYDR_Bj-rro/view?usp=drive_link"] },
 ];
 /* PAPER TYPES (stocks). Used for the "Paper type" filter. Add a line to add a new type. */
 const STOCKS = {
@@ -335,20 +394,36 @@ const STOCKS = {
   stucco: { en:'Deluxe italian paper', tr:'Lüks italyan kâğıt', ar:'ورق ايطالي فاخر' },
   matte:  { en:'Matte Coated',      tr:'Mat Kuşe',         ar:'ورق مطلي مطفي' }
 };
+/* CURRENCIES: the choices in the currency box at the top, in this order. Prices are written for each paper (sheet = one sheet, pack = pack of 100)
+   in the catalogue editor, inside PAPERS:  prices:{ USD:{ S:0.35, P:29 }, TRY:{ S:15, P:1300 } }
+   A paper with no price in the chosen currency simply shows no price. DEFAULT_CURRENCY is used on a first visit. */
+const CURRENCIES = {
+  USD: { sym:'$',   en:'US dollar',    tr:'ABD doları',    ar:'دولار أمريكي' },
+  TRY: { sym:'₺',   en:'Turkish lira', tr:'Türk lirası',   ar:'ليرة تركية' }
+};
+const DEFAULT_CURRENCY = 'USD';
 /* GROUPS = folders shown to customers. They always appear first in the catalogue, in the order
    listed here (the catalogue editor lets you rearrange them). A folder looks like a paper card; clicking it opens the
    papers inside. Leave it empty for no folders. The catalogue editor fills this in. Format:
      gold: { en:'Gold', tr:'Altın', ar:'ذهبي', image:'https://...' },     (image is optional;
-   without it the folder shows the photo of the first paper inside) */
+   without it the folder shows the photo of the first paper inside)
+   SUBFOLDERS: add  parent:'gold'  (the id of another folder) and the folder sits inside that folder.
+   A folder that has no parent is at the top level. A paper's  group  is the folder it is directly in. */
 const GROUPS = {
   "g4": { en:"A3", tr:"A3", ar:"A3" },
   "g1": { en:"A4", tr:"A4", ar:"A4", image:"https://drive.google.com/file/d/1AGNwqLqql3jcs5FI8oNoeUlqlQC7VM3r/view?usp=sharing" },
   "g2": { en:"A5", tr:"A5", ar:"A5", image:"https://drive.google.com/file/d/1G7bSgy1gRYqbnlFEaOw9oOOYVgAqPLS1/view?usp=sharing" },
   "g3": { en:"Diveders", tr:"Ayrıcılar", ar:"فواصل" },
-  "g5": { en:"Squares", tr:"Kareler", ar:"مربعات" },
-  "g6": { en:"Tall  Papers", tr:"Uzun Kağıtlar", ar:"طولاني" },
   "g7": { en:"Circles", tr:"Daireler", ar:"دوائر" },
+  "g6": { en:"Tall  Papers", tr:"Uzun Kağıtlar", ar:"طولاني" },
+  "g5": { en:"Squares", tr:"Kareler", ar:"مربعات" },
   "g8": { en:"Large Papers", tr:"Büyük Levhalar", ar:"لوحات كبيرة" },
+  "g9": { en:"21x6 cm", tr:"21x6 cm", ar:"21x6 cm", parent:"g3" },
+  "g10": { en:"15x4 cm", tr:" 15x4 cm", ar:"15x4 cm", parent:"g3" },
+  "g11": { en:"7.5x31.5 cm", tr:"7.5x31.5 cm", ar:"7.5x31.5 cm", parent:"g3" },
+  "g12": { en:"22x22 cm", tr:"22x22 cm", ar:"22x22 cm", parent:"g7" },
+  "g13": { en:"32x32 cm", tr:"32x32 cm", ar:"32x32 cm", parent:"g7" },
+  "g14": { en:"4x25 cm", tr:"4x25 cm", ar:"4x25 cm", parent:"g3" },
 };
 /* LIVE AVAILABILITY (optional). Paste the link of a Google Sheet that is published as CSV and the catalogue
    shows the availability from that sheet, so you can change it from your phone without touching this file.
@@ -380,21 +455,21 @@ const T = {
     one:'One sided',two:'Two sided',in:'In stock',low:'Low stock',out:'Out of stock',
     addSheets:'Add sheets',addPack:'Add pack of 100',amount:'Amount',cart:'Your cart',empty:'Your cart is empty.',
     orderCode:'Order code',copy:'Copy code',copied:'Copied',clearCart:'Clear cart',single:'single sheet',pack:'pack of 100',
-    openPhoto:'Open photo in new tab',enlarge:'Click to enlarge',noPhoto:'no photo',photoFail:'photo can’t load',viewCards:'Cards',viewTable:'Table',noGroups:'Disable groups',remove:'Remove',prev:'Previous',next:'Next',perPage:'Per page',prevPhoto:'Previous photo',nextPhoto:'Next photo'},
+    openPhoto:'Open photo in new tab',enlarge:'Click to enlarge',noPhoto:'no photo',photoFail:'photo can’t load',viewCards:'Cards',viewTable:'Table',noGroups:'Disable groups',remove:'Remove',prev:'Previous',next:'Next',perPage:'Per page',prevPhoto:'Previous photo',nextPhoto:'Next photo',currency:'Currency',price:'Price',priceSheet:'Price per sheet',pricePack:'Price per pack of 100',total:'Total',someNoPrice:'Some items have no price in this currency.'},
   tr:{title:'Tezhipli hat kağıdı kataloğu',sub:'İstediğiniz yaprak veya 100’lük paket sayısını seçin, sonra sipariş kodunu bana gönderin.',language:'Dil',
     picture:'Resim',stock:'Kağıt türü',open:'Klasörü aç',back:'Tümüne dön',items:'{n} öğe',papersN:'Kağıt sayısı',szOpen:'Açık boyut',szFolded:'Katlı boyut',paper:'Kağıt',size:'Boyut',format:'Format',sides:'Yüz',gsm:'Gramaj',availability:'Stok durumu',fold:'Katlama',folded:'Katlı',flat:'Katlanmamış',addToCart:'Sepete ekle',
     all:'Tümü',clearFilters:'Filtreleri temizle',showing:'{t} kağıttan {n} tanesi gösteriliyor',none:'Bu filtrelere uyan kağıt yok.',
     one:'Tek yüzlü',two:'Çift yüzlü',in:'Stokta',low:'Az stok',out:'Stokta yok',
     addSheets:'Yaprak ekle',addPack:'100’lük paket ekle',amount:'Adet',cart:'Sepetiniz',empty:'Sepetiniz boş.',
     orderCode:'Sipariş kodu',copy:'Kodu kopyala',copied:'Kopyalandı',clearCart:'Sepeti boşalt',single:'tek yaprak',pack:'100’lük paket',
-    openPhoto:'Resmi yeni sekmede aç',enlarge:'Büyütmek için tıklayın',noPhoto:'resim yok',photoFail:'resim yüklenemedi',viewCards:'Kartlar',viewTable:'Tablo',noGroups:'Grupları kapat',remove:'Kaldır',prev:'Önceki',next:'Sonraki',perPage:'Sayfa başına',prevPhoto:'Önceki resim',nextPhoto:'Sonraki resim'},
+    openPhoto:'Resmi yeni sekmede aç',enlarge:'Büyütmek için tıklayın',noPhoto:'resim yok',photoFail:'resim yüklenemedi',viewCards:'Kartlar',viewTable:'Tablo',noGroups:'Grupları kapat',remove:'Kaldır',prev:'Önceki',next:'Sonraki',perPage:'Sayfa başına',prevPhoto:'Önceki resim',nextPhoto:'Sonraki resim',currency:'Para birimi',price:'Fiyat',priceSheet:'Yaprak fiyatı',pricePack:'100’lük paket fiyatı',total:'Toplam',someNoPrice:'Bazı ürünlerin bu para biriminde fiyatı yok.'},
   ar:{title:'كتالوج ورق خط مزخرف',sub:'اختر عدد الورقات أو عدد الحزم (100 ورقة)، ثم أرسل لي رمز الطلب.',language:'اللغة',
     picture:'الصورة',stock:'نوع الورق',open:'فتح المجلد',back:'العودة إلى الكل',items:'{n} عنصر',papersN:'عدد أنواع الورق',szOpen:'المقاس مفتوحًا',szFolded:'المقاس مطويًا',paper:'الورق',size:'الحجم',format:'المقاس',sides:'الأوجه',gsm:'الوزن (غرام)',availability:'التوفر',fold:'الطوي',folded:'مطوي',flat:'غير مطوي',addToCart:'أضف إلى السلة',
     all:'الكل',clearFilters:'مسح التصفية',showing:'عرض {n} من {t} نوع ورق',none:'لا يوجد ورق يطابق هذه التصفية.',
     one:'وجه واحد',two:'وجهان',in:'متوفر',low:'كمية قليلة',out:'غير متوفر',
     addSheets:'أضف ورقات',addPack:'أضف حزمة 100',amount:'الكمية',cart:'سلتك',empty:'السلة فارغة.',
     orderCode:'رمز الطلب',copy:'نسخ الرمز',copied:'تم النسخ',clearCart:'إفراغ السلة',single:'ورقة واحدة',pack:'حزمة 100',
-    openPhoto:'فتح الصورة في تبويب جديد',enlarge:'انقر للتكبير',noPhoto:'لا توجد صورة',photoFail:'تعذّر تحميل الصورة',viewCards:'بطاقات',viewTable:'جدول',noGroups:'تعطيل المجموعات',remove:'إزالة',prev:'السابق',next:'التالي',perPage:'لكل صفحة',prevPhoto:'الصورة السابقة',nextPhoto:'الصورة التالية'}
+    openPhoto:'فتح الصورة في تبويب جديد',enlarge:'انقر للتكبير',noPhoto:'لا توجد صورة',photoFail:'تعذّر تحميل الصورة',viewCards:'بطاقات',viewTable:'جدول',noGroups:'تعطيل المجموعات',remove:'إزالة',prev:'السابق',next:'التالي',perPage:'لكل صفحة',prevPhoto:'الصورة السابقة',nextPhoto:'الصورة التالية',currency:'العملة',price:'السعر',priceSheet:'سعر الورقة',pricePack:'سعر حزمة 100',total:'المجموع',someNoPrice:'بعض المنتجات ليس لها سعر بهذه العملة.'}
 };
 
 const $ = id => document.getElementById(id);
@@ -404,11 +479,29 @@ let lang = 'en', cart = [];
 try { lang = localStorage.getItem(LANG_KEY) || ((navigator.language || 'en').slice(0, 2)); } catch (e) {}
 if (!T[lang]) lang = 'en';
 try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) {}
+let curCode = DEFAULT_CURRENCY;
+try { const c = localStorage.getItem('tezhipCurrency'); if (CURRENCIES[c]) curCode = c; } catch (e) {}
+if (!CURRENCIES[curCode]) curCode = Object.keys(CURRENCIES)[0];
 const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} };
 
 const t = k => T[lang][k] || T.en[k] || k;
 const nameOf = p => typeof p.name === 'string' ? p.name : (p.name[lang] || p.name.en || p.id);
 const find = id => PAPERS.find(p => p.id === id);
+/* prices: p.prices = { USD:{ S, P }, ... } ; S = one sheet, P = pack of 100. Only the chosen currency is shown. */
+const priceOf = (p, m) => { const v = p.prices && p.prices[curCode] && p.prices[curCode][m]; return typeof v === 'number' && isFinite(v) && v >= 0 ? v : undefined; };
+const moneyTxt = n => { const c = CURRENCIES[curCode], x = n.toLocaleString('en-US', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return c.after ? x + ' ' + c.sym : c.sym + x; };
+const money = n => `<bdi dir="ltr">${esc(moneyTxt(n))}</bdi>`;
+const priceRows = p => ['S', 'P'].map(m => { const v = priceOf(p, m); return v === undefined ? '' : `<span>${esc(t(m === 'S' ? 'priceSheet' : 'pricePack'))}</span><b class="pr">${money(v)}</b>`; }).join('');
+const priceCell = p => { const a = priceOf(p, 'S'), b = priceOf(p, 'P'); return a === undefined && b === undefined ? '—' : [a, b].map((v, i) => v === undefined ? '' : `<div class="pr">${money(v)}<small style="color:var(--mute)"> ${esc(t(i ? 'pack' : 'single'))}</small></div>`).join(''); };
+function folderPrices(g) {      // a folder shows the lowest and the highest price of the papers inside
+  const ps = inGroup(g);
+  return ['S', 'P'].map(m => {
+    const v = ps.map(p => priceOf(p, m)).filter(x => x !== undefined); if (!v.length) return '';
+    const lo = Math.min(...v), hi = Math.max(...v);
+    return `<span>${esc(t(m === 'S' ? 'priceSheet' : 'pricePack'))}</span><b class="pr">${lo === hi ? money(lo) : money(lo) + ' – ' + money(hi)}</b>`;
+  }).join('');
+}
+const folderPriceCell = g => { const ps = inGroup(g), r = ['S', 'P'].map(m => { const v = ps.map(p => priceOf(p, m)).filter(x => x !== undefined); return v.length ? (Math.min(...v) === Math.max(...v) ? money(Math.min(...v)) : money(Math.min(...v)) + ' – ' + money(Math.max(...v))) + `<small style="color:var(--mute)"> ${esc(t(m === 'S' ? 'single' : 'pack'))}</small>` : ''; }).filter(Boolean); return r.length ? r.map(x => `<div class="pr">${x}</div>`).join('') : '—'; };
 /* Google Drive: a share link (or just the file id) is turned into a direct picture link.
    The photo must be shared as "Anyone with the link". Other image links are used as they are. */
 const driveId = u => {
@@ -418,7 +511,7 @@ const driveId = u => {
 };
 const pic = (u, w) => { if (!u) return ''; const id = driveId(u); return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${w}` : u; };
 
-const blank = fail => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="119"><rect width="168" height="119" fill="#e6dcc3"/><text x="84" y="64" font-size="12" text-anchor="middle" fill="#8a7a50" font-family="Georgia,Tahoma">' + esc(t(fail ? 'photoFail' : 'noPhoto')) + '</text></svg>');
+const blank = fail => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="119"><rect width="168" height="119" fill="#e6dcc3"/><text x="84" y="64" font-size="12" text-anchor="middle" fill="#8a7a50" font-family="Arial,Helvetica,sans-serif">' + esc(t(fail ? 'photoFail' : 'noPhoto')) + '</text></svg>');
 
 const picList = (u, w) => { if (!u) return []; const id = driveId(u); return id ? [`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`, `https://lh3.googleusercontent.com/d/${id}=w${w}`, `https://drive.google.com/uc?export=view&id=${id}`] : [u]; };
 /* u can be one link or a list of links; with 2+ links the picture changes every 4 seconds (see tick) */
@@ -504,7 +597,12 @@ const sizeRows = p => fsz(p)
 let openGroup = '';
 const validGroup = p => !!GROUPS[p.group];
 const groupName = g => nameOf({ name: GROUPS[g], id: g });
-const inGroup = g => PAPERS.filter(p => p.group === g);
+let folderPool = null;   // while folders are listed with a filter on: only the papers that match the filter count as being inside a folder
+const parentGroup = g => { const p = (GROUPS[g] || {}).parent; return p && p !== g && GROUPS[p] ? p : ''; };   // '' = top level
+const kidsOf = g => Object.keys(GROUPS).filter(k => parentGroup(k) === g);
+const topGroups = () => kidsOf('');
+const groupTree = g => { const r = new Set([g]); const walk = x => kidsOf(x).forEach(k => { if (!r.has(k)) { r.add(k); walk(k); } }); walk(g); return r; };   // the folder and everything inside it
+const inGroup = g => { const tree = groupTree(g); return (folderPool || PAPERS).filter(p => tree.has(p.group)); };   // papers in the folder, subfolders included
 const groupImgs = g => { const own = imgsOf({ image: (GROUPS[g] || {}).image }); if (own.length) return own; const m = inGroup(g).find(p => imgsOf(p).length); return m ? imgsOf(m) : []; };
 let view = 'cards';
 try { view = localStorage.getItem('tezhipView') || 'cards'; } catch (e) {}
@@ -551,7 +649,7 @@ function folderCard(g) {
   return `<div class="pcard" data-folder="${esc(g)}">
       ${folderPic(g, 600)}
       <div class="pbody"><h3>${esc(groupName(g))}</h3>
-        <div class="meta"><span>${esc(t('papersN'))}</span><b>${inGroup(g).length}</b><span>${esc(t('stock'))}</span><b>${esc(vlist(f.stock))}</b><span>${esc(t('size'))}</span><b dir="ltr" style="text-align:start">${esc(vlist(f.size))}</b>${f.fsize.length ? `<span>${esc(t('szFolded'))}</span><b dir="ltr" style="text-align:start">${esc(vlist(f.fsize))}</b>` : ''}<span>${esc(t('sides'))}</span><b>${esc(vlist(f.sides))}</b><span>${esc(t('fold'))}</span><b>${esc(vlist(f.fold))}</b><span>${esc(t('gsm'))}</span><b>${esc(vlist(f.gsm))}</b></div>
+        <div class="meta"><span>${esc(t('papersN'))}</span><b>${inGroup(g).length}</b><span>${esc(t('stock'))}</span><b>${esc(vlist(f.stock))}</b><span>${esc(t('size'))}</span><b dir="ltr" style="text-align:start">${esc(vlist(f.size))}</b>${f.fsize.length ? `<span>${esc(t('szFolded'))}</span><b dir="ltr" style="text-align:start">${esc(vlist(f.fsize))}</b>` : ''}<span>${esc(t('sides'))}</span><b>${esc(vlist(f.sides))}</b><span>${esc(t('fold'))}</span><b>${esc(vlist(f.fold))}</b><span>${esc(t('gsm'))}</span><b>${esc(vlist(f.gsm))}</b>${folderPrices(g)}</div>
         <div>${avSpans(f.av)}</div>
         <div class="buy"><button class="add" type="button">${esc(t('open'))} ›</button></div></div>
     </div>`;
@@ -562,7 +660,7 @@ function paperCard(p) {
     return `<div class="pcard${p.availability === 'out' ? ' unavail' : ''}" data-id="${esc(p.id)}">
       ${picTag(p, 600)}
       <div class="pbody"><h3>${esc(nameOf(p))}</h3>
-        <div class="meta"><span>${esc(t('stock'))}</span><b>${esc(stockOf(p) || '—')}</b>${sizeRows(p)}<span>${esc(t('sides'))}</span><b>${esc(t(p.sides))}</b><span>${esc(t('fold'))}</span><b>${esc(t(p.folded ? 'folded' : 'flat'))}</b><span>${esc(t('gsm'))}</span><b>${esc(p.gsm)}</b></div>
+        <div class="meta"><span>${esc(t('stock'))}</span><b>${esc(stockOf(p) || '—')}</b>${sizeRows(p)}<span>${esc(t('sides'))}</span><b>${esc(t(p.sides))}</b><span>${esc(t('fold'))}</span><b>${esc(t(p.folded ? 'folded' : 'flat'))}</b><span>${esc(t('gsm'))}</span><b>${esc(p.gsm)}</b>${priceRows(p)}</div>
         <div class="${p.availability}">● ${esc(t(p.availability))}</div>
         <div class="buy"><input class="qty" type="number" min="1" value="1" aria-label="${esc(t('amount'))}">
           <button class="add" data-m="S"${off}>${esc(t('addSheets'))}</button>
@@ -628,41 +726,48 @@ function renderRows() {
   if (noGroups || (openGroup && !GROUPS[openGroup])) openGroup = '';
   const matches = PAPERS.filter(p => (!filt.stock || p.stock === filt.stock) && (!filt.size || szTxt(p) === filt.size) && (!filt.sides || p.sides === filt.sides) && (!filt.fold || (filt.fold === 'yes') === !!p.folded) && (!filt.av || p.availability === filt.av));
   const filtering = Object.values(filt).some(Boolean);
-  const browsing = !noGroups && !openGroup && !filtering && !printAll && PAPERS.some(validGroup);   // top level: folders + papers that are in no folder
+  const browsing = !noGroups && !printAll && PAPERS.some(validGroup);   // filters never switch folders off: folders with no matching paper are just hidden
+  folderPool = browsing && filtering ? matches : null;
   let entries, total = PAPERS.length;
-  if (openGroup) { entries = matches.filter(p => p.group === openGroup).map(p => ({ p })); total = inGroup(openGroup).length; }
+  if (openGroup && !browsing) { const tree = groupTree(openGroup); entries = matches.filter(p => tree.has(p.group)).map(p => ({ p })); total = PAPERS.filter(p => tree.has(p.group)).length; }   // printing: everything inside the open folder
+  else if (openGroup) {
+    /* inside a folder: its subfolders first, then the papers that are directly in it */
+    entries = kidsOf(openGroup).filter(g => inGroup(g).length).map(g => ({ g })).concat(matches.filter(p => p.group === openGroup).map(p => ({ p })));
+    total = PAPERS.filter(p => p.group === openGroup).length;
+  }
   else if (browsing) {
-    /* folders always come first, in the order they are listed in GROUPS; then the papers that are in no folder */
-    entries = Object.keys(GROUPS).filter(g => inGroup(g).length).map(g => ({ g })).concat(PAPERS.filter(p => !validGroup(p)).map(p => ({ p })));
+    /* top level: folders always come first, in the order they are listed in GROUPS; then the papers that are in no folder */
+    entries = topGroups().filter(g => inGroup(g).length).map(g => ({ g })).concat(matches.filter(p => !validGroup(p)).map(p => ({ p })));
   } else entries = matches.map(p => ({ p }));
+  const crumbs = g => { const out = [], seen = new Set(); while (g && !seen.has(g)) { seen.add(g); out.unshift(groupName(g)); g = parentGroup(g); } return out; };
   $('fbar').style.display = openGroup ? '' : 'none';
-  $('fbar').innerHTML = openGroup ? `<button class="ghost" id="fBack" type="button">‹ ${esc(t('back'))}</button><b>${esc(groupName(openGroup))}</b>` : '';
+  $('fbar').innerHTML = openGroup ? `<button class="ghost" id="fBack" type="button">‹ ${esc(parentGroup(openGroup) ? groupName(parentGroup(openGroup)) : t('back'))}</button><b>${crumbs(openGroup).map(esc).join(' › ')}</b>` : '';
   const pages = Math.max(1, Math.ceil(entries.length / perPage)); if (page > pages) page = pages;
   const list = printAll ? entries : entries.slice((page - 1) * perPage, page * perPage);
   renderCards(list);
-  $('count').textContent = browsing ? t('items').replace('{n}', entries.length) : t('showing').replace('{n}', entries.length).replace('{t}', total);
+  $('count').textContent = browsing && (!openGroup || entries.some(e => e.g)) ? t('items').replace('{n}', entries.length) : t('showing').replace('{n}', entries.length).replace('{t}', total);
   renderPager(entries.length);
   $('rows').innerHTML = list.length ? list.map(e => {
     if (e.g) { const f = folderSpecs(e.g); return `<tr data-folder="${esc(e.g)}"><td>${folderPic(e.g, 400)}</td><td>${esc(groupName(e.g))}<br><small style="color:var(--mute)">${esc(t('papersN'))}: ${inGroup(e.g).length}</small></td>
       <td>${esc(vlist(f.stock))}</td><td dir="ltr" style="text-align:start">${esc(vlist(f.size))}${f.fsize.length ? '<br><small style="color:var(--mute)">' + esc(t('szFolded')) + ': ' + esc(vlist(f.fsize)) + '</small>' : ''}</td>
-      <td>${esc(vlist(f.sides))}</td><td>${esc(vlist(f.fold))}</td><td>${esc(vlist(f.gsm))}</td><td>${avSpans(f.av)}</td>
+      <td>${esc(vlist(f.sides))}</td><td>${esc(vlist(f.fold))}</td><td>${esc(vlist(f.gsm))}</td><td>${folderPriceCell(e.g)}</td><td>${avSpans(f.av)}</td>
       <td><button class="add" type="button">${esc(t('open'))} ›</button></td></tr>`; }
     const p = e.p, off = p.availability === 'out' ? ' disabled' : '';
     return `<tr data-id="${esc(p.id)}"${p.availability === 'out' ? ' class="unavail"' : ''}>
       <td>${picTag(p, 400)}</td>
       <td>${esc(nameOf(p))}</td><td>${esc(stockOf(p) || '—')}</td><td dir="ltr" style="text-align:start">${esc(szTxt(p))}${fsz(p) ? '<br><small style="color:var(--mute)">' + esc(t('szFolded')) + ': ' + esc(fsz(p)) + '</small>' : ''}</td>
-      <td>${esc(t(p.sides))}</td><td>${esc(t(p.folded ? 'folded' : 'flat'))}</td><td>${esc(p.gsm)}</td>
+      <td>${esc(t(p.sides))}</td><td>${esc(t(p.folded ? 'folded' : 'flat'))}</td><td>${esc(p.gsm)}</td><td>${priceCell(p)}</td>
       <td class="${p.availability}">● ${esc(t(p.availability))}</td>
       <td><div class="buy"><input class="qty" type="number" min="1" value="1" aria-label="${esc(t('amount'))}">
         <button class="add" data-m="S"${off}>${esc(t('addSheets'))}</button>
         <button class="add" data-m="P"${off}>${esc(t('addPack'))}</button></div></td>
     </tr>`;
-  }).join('') : `<tr><td colspan="9" class="empty">${esc(t('none'))}</td></tr>`;
+  }).join('') : `<tr><td colspan="10" class="empty">${esc(t('none'))}</td></tr>`;
 }
 const openFolder = g => { openGroup = g; page = 1; renderRows(); document.querySelector('.filters').scrollIntoView({ behavior: 'smooth' }); };
 $('cards').addEventListener('click', e => { const f = e.target.closest('[data-folder]'); if (f) openFolder(f.dataset.folder); });
 $('rows').addEventListener('click', e => { const f = e.target.closest('[data-folder]'); if (f) openFolder(f.dataset.folder); });
-$('fbar').addEventListener('click', e => { if (e.target.id === 'fBack') { openGroup = ''; page = 1; renderRows(); } });
+$('fbar').addEventListener('click', e => { if (e.target.id === 'fBack') { openGroup = parentGroup(openGroup); page = 1; renderRows(); } });
 
 const onPick = e => {
   const tr = e.target.closest('[data-id]'); if (!tr) return;
@@ -702,14 +807,29 @@ $('lb').addEventListener('touchend', e => {
 
 function renderCart() {
   cart = cart.filter(c => find(c.id));
+  let total = 0, priced = 0, unpriced = 0;
+  const linePrice = c => {                     // price of one cart line in the chosen currency; papers out of stock are not part of the order
+    const p = find(c.id), v = priceOf(p, c.mode);
+    if (p.availability === 'out') return '';
+    if (v === undefined) { unpriced++; return '<span class="empty">—</span>'; }
+    total += v * c.qty; priced++; return money(v * c.qty);
+  };
   $('cartList').innerHTML = cart.length ? cart.map((c, i) =>
-    `<div class="row"><span class="ci${find(c.id).availability === 'out' ? ' unavail' : ''}"><img class="cthumb" ${imgAttrs(imgsOf(find(c.id))[0], 200)} alt=""><span>${esc(nameOf(find(c.id)))} — ${c.qty} × ${esc(c.mode === 'P' ? t('pack') : t('single'))}${find(c.id).availability === 'out' ? ' (' + esc(t('out')) + ')' : ''}</span></span>
-     <button class="ghost" data-rm="${i}" aria-label="${esc(t('remove'))}">✕</button></div>`).join('')
+    `<div class="row"><span class="ci${find(c.id).availability === 'out' ? ' unavail' : ''}"><img class="cthumb" ${imgAttrs(imgsOf(find(c.id))[0], 200)} alt=""><span>${esc(nameOf(find(c.id)))} — ${esc(c.mode === 'P' ? t('pack') : t('single'))}${find(c.id).availability === 'out' ? ' (' + esc(t('out')) + ')' : ''}</span></span>
+     <span class="rt"><span class="qs" dir="ltr"><button class="ghost" data-q="-1" data-i="${i}" aria-label="−"${c.qty <= 1 ? ' disabled' : ''}>−</button><input type="number" min="1" value="${c.qty}" data-qi="${i}" aria-label="${esc(t('amount'))}"><button class="ghost" data-q="1" data-i="${i}" aria-label="+">+</button></span><span class="lp pr">${linePrice(c)}</span><button class="ghost" data-rm="${i}" aria-label="${esc(t('remove'))}">✕</button></span></div>`).join('') +
+    (priced ? `<div class="row tot"><b>${esc(t('total'))}</b><b class="pr">${money(total)}</b></div>` : '') + (unpriced ? `<div class="empty">${esc(t('someNoPrice'))}</div>` : '')
     : `<div class="empty">${esc(t('empty'))}</div>`;
   const moves = cart.filter(c => find(c.id).availability !== 'out').map((c, i) => { const p = find(c.id); return `${i + 1}. ${c.id}${keyOf(p) ? ' ' + keyOf(p) + '/' + (p.sides === 'two' ? 2 : 1) : ''} ${c.mode}${c.qty}`; });
   $('code').value = moves.length ? `[Order "Tezhip"] [Date "${new Date().toISOString().slice(0, 10)}"] ${moves.join(' ')} *` : '';
 }
+$('cartList').addEventListener('change', e => {               // type a number in the box
+  if (e.target.dataset.qi === undefined) return;
+  const c = cart[+e.target.dataset.qi]; if (!c) return;
+  c.qty = Math.max(1, parseInt(e.target.value) || 1); saveCart(); renderCart();
+});
 $('cartList').addEventListener('click', e => {
+  const q = e.target.closest('[data-q]');                       // − and + buttons
+  if (q) { const c = cart[+q.dataset.i]; if (c) { c.qty = Math.max(1, c.qty + +q.dataset.q); saveCart(); renderCart(); } return; }
   if (e.target.dataset.rm !== undefined) { cart.splice(+e.target.dataset.rm, 1); saveCart(); renderCart(); }
 });
 $('clear').onclick = () => { cart = []; saveCart(); renderCart(); };
@@ -728,7 +848,7 @@ function applyLang() {
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   $('copy').textContent = t('copy');
   $('lbPrev').setAttribute('aria-label', t('prevPhoto')); $('lbNext').setAttribute('aria-label', t('nextPhoto'));
-  renderFilters(); renderRows(); renderCart(); setView(view);
+  fillCur(); renderFilters(); renderRows(); renderCart(); setView(view);
 }
 /* light / dark switch: the button names the mode you get by pressing it */
 function themeLabel() {
@@ -741,6 +861,11 @@ $('themeBtn').onclick = () => {
   document.documentElement.dataset.theme = next; themeLabel();
   try { localStorage.setItem('tezhipTheme', next); } catch (x) {}
 };
+function fillCur() {
+  $('cur').innerHTML = Object.keys(CURRENCIES).map(c => `<option value="${c}">${c} · ${esc(CURRENCIES[c][lang] || CURRENCIES[c].en)}</option>`).join('');
+  $('cur').value = curCode;
+}
+$('cur').onchange = e => { curCode = e.target.value; try { localStorage.setItem('tezhipCurrency', curCode); } catch (x) {} renderRows(); renderCart(); };
 $('lang').onchange = e => { lang = e.target.value; try { localStorage.setItem(LANG_KEY, lang); } catch (x) {} applyLang(); };
 /* ---------- live availability from a published Google Sheet ---------- */
 const AV_CACHE = 'tezhipAvailability.v1';
